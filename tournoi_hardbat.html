@@ -12,15 +12,12 @@
     <link rel="stylesheet" href="css/style.css">
 
     <style>
-        /* Styles spécifiques pour le tournoi Hardbat */
-        .podium-1 {
-            background-color: rgba(255, 193, 7, 0.14) !important;
+        /* Zone de qualification (Top 4 de chaque poule) */
+        .qualifie-row {
+            background-color: rgba(25, 135, 84, 0.08) !important;
         }
-        .podium-2 {
-            background-color: rgba(108, 117, 125, 0.10) !important;
-        }
-        .podium-3 {
-            background-color: rgba(205, 127, 50, 0.10) !important;
+        .qualifie-limite {
+            border-bottom: 2px dashed #198754 !important;
         }
 
         .match-card {
@@ -36,7 +33,7 @@
         }
 
         .score-pill {
-            min-width: 74px;
+            min-width: 72px;
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.5px;
         }
@@ -50,12 +47,19 @@
             color: #6c757d;
         }
 
-        /* Ajustement mobile pour le tableau de classement */
+        .bracket-card {
+            border-left: 4px solid #ffc107;
+        }
+        .bracket-card.played {
+            border-left-color: #198754;
+        }
+
+        /* Ajustement mobile pour les tableaux de classement */
         @media (max-width: 575.98px) {
             .table-classement th,
             .table-classement td {
-                padding: 0.5rem 0.35rem;
-                font-size: 0.85rem;
+                padding: 0.45rem 0.3rem;
+                font-size: 0.82rem;
             }
         }
     </style>
@@ -95,11 +99,11 @@
     <!-- En-tête de la page -->
     <section class="text-center mb-4">
         <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill fw-semibold">
-            <i class="bi bi-trophy-fill me-1"></i> Poule unique • 11 joueurs
+            <i class="bi bi-trophy-fill me-1"></i> 2 Poules de 7 joueurs • Manches en 2 sets gagnants
         </span>
         <h1 class="display-5 fw-bold text-primary mb-2">Tournoi Hardbat</h1>
         <p class="lead text-secondary mb-3">
-            Tous les joueurs se rencontrent • Avancement : <strong id="progressionTexte" class="text-dark">0 / 55 matchs joués</strong>
+            Phase de poules : <strong id="progressionTexte" class="text-dark">0 / 42 matchs joués</strong>
         </p>
         <div class="progress mx-auto shadow-sm" style="max-width: 420px; height: 10px;">
             <div id="progressionBarre" class="progress-bar bg-primary" role="progressbar" style="width: 0%;"></div>
@@ -109,76 +113,134 @@
     <!-- Navigation par onglets (pratique sur mobile et PC) -->
     <ul class="nav nav-pills justify-content-center mb-4 gap-2" id="hardbatTabs" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active fw-semibold shadow-sm" id="classement-tab" data-bs-toggle="pill" data-bs-target="#pane-classement" type="button" role="tab">
-                <i class="bi bi-list-ol me-1"></i> Classement
+            <button class="nav-link active fw-semibold shadow-sm" id="classements-tab" data-bs-toggle="pill" data-bs-target="#pane-classements" type="button" role="tab">
+                <i class="bi bi-list-ol me-1"></i> Classements
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link fw-semibold shadow-sm bg-white text-dark border" id="matchs-tab" data-bs-toggle="pill" data-bs-target="#pane-matchs" type="button" role="tab">
-                <i class="bi bi-controller me-1"></i> Résultats des matchs
+                <i class="bi bi-controller me-1"></i> Matchs de poules
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold shadow-sm bg-white text-dark border" id="finales-tab" data-bs-toggle="pill" data-bs-target="#pane-finales" type="button" role="tab">
+                <i class="bi bi-diagram-3-fill me-1"></i> Phases finales
             </button>
         </li>
     </ul>
 
     <div class="tab-content" id="hardbatTabsContent">
 
-        <!-- ONGLET 1 : CLASSEMENT GÉNÉRAL -->
-        <div class="tab-pane fade show active" id="pane-classement" role="tabpanel">
-            <div class="card border-0 shadow-sm overflow-hidden">
-                <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0 fw-bold"><i class="bi bi-award me-2"></i>Classement de la poule</h2>
-                    <small class="opacity-75 d-none d-sm-inline">Victoire = 2 pts • Défaite = 1 pt</small>
+        <!-- ===============================================================
+             ONGLET 1 : CLASSEMENTS POULE 1 & POULE 2
+             =============================================================== -->
+        <div class="tab-pane fade show active" id="pane-classements" role="tabpanel">
+            <div class="row g-4">
+
+                <!-- POULE 1 -->
+                <div class="col-12 col-xl-6">
+                    <div class="card border-0 shadow-sm overflow-hidden h-100">
+                        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                            <h2 class="h5 mb-0 fw-bold"><i class="bi bi-award me-2"></i>Poule 1</h2>
+                            <span class="badge bg-light text-primary" id="progPoule1">0 / 21 matchs</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 table-classement">
+                                <thead class="table-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th class="text-center" style="width: 48px;">Pos</th>
+                                    <th>Joueur</th>
+                                    <th class="text-center">Pts</th>
+                                    <th class="text-center">J</th>
+                                    <th class="text-center text-success">V</th>
+                                    <th class="text-center text-danger">D</th>
+                                    <th class="text-center">Sets +</th>
+                                    <th class="text-center">Sets -</th>
+                                    <th class="text-center">Diff</th>
+                                </tr>
+                                </thead>
+                                <tbody id="corpsClassementP1"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 table-classement">
-                        <thead class="table-light text-secondary small text-uppercase">
-                        <tr>
-                            <th class="text-center" style="width: 55px;">Pos</th>
-                            <th>Joueur</th>
-                            <th class="text-center">Pts</th>
-                            <th class="text-center">J</th>
-                            <th class="text-center text-success">V</th>
-                            <th class="text-center text-danger">D</th>
-                            <th class="text-center">Sets +</th>
-                            <th class="text-center">Sets -</th>
-                            <th class="text-center d-none d-sm-table-cell">Diff</th>
-                        </tr>
-                        </thead>
-                        <tbody id="corpsClassement">
-                        <!-- Généré automatiquement par JavaScript -->
-                        </tbody>
-                    </table>
+
+                <!-- POULE 2 -->
+                <div class="col-12 col-xl-6">
+                    <div class="card border-0 shadow-sm overflow-hidden h-100">
+                        <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                            <h2 class="h5 mb-0 fw-bold"><i class="bi bi-award me-2"></i>Poule 2</h2>
+                            <span class="badge bg-light text-dark" id="progPoule2">0 / 21 matchs</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 table-classement">
+                                <thead class="table-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th class="text-center" style="width: 48px;">Pos</th>
+                                    <th>Joueur</th>
+                                    <th class="text-center">Pts</th>
+                                    <th class="text-center">J</th>
+                                    <th class="text-center text-success">V</th>
+                                    <th class="text-center text-danger">D</th>
+                                    <th class="text-center">Sets +</th>
+                                    <th class="text-center">Sets -</th>
+                                    <th class="text-center">Diff</th>
+                                </tr>
+                                </thead>
+                                <tbody id="corpsClassementP2"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-footer bg-white text-muted small py-2">
-                    <i class="bi bi-info-circle me-1"></i>
-                    <strong>Légende :</strong> <strong>Pts</strong> = Points (2 pts par victoire, 1 pt par match joué perdu), <strong>J</strong> = Joués, <strong>V</strong> = Victoires, <strong>D</strong> = Défaites, <strong>Sets +/-</strong> = Sets gagnés / perdus.
+
+            </div>
+
+            <!-- Légende commune -->
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body py-2 px-3 small text-muted d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="badge bg-success me-1">Top 4</span> Qualifiés pour les quarts de finale (1er contre 4e, 2e contre 3e).
+                    </div>
+                    <div>
+                        <strong>Barème :</strong> Victoire = 2 pts • Défaite = 1 pt • Matchs en 2 sets gagnants (2-0 ou 2-1).
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- ONGLET 2 : MATCH PAR MATCH -->
+        <!-- ===============================================================
+             ONGLET 2 : RÉSULTATS DES MATCHS DE POULES
+             =============================================================== -->
         <div class="tab-pane fade" id="pane-matchs" role="tabpanel">
             <!-- Barre de filtres -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body py-3">
                     <div class="row g-2 align-items-center">
-                        <div class="col-12 col-md-5">
+                        <div class="col-12 col-sm-4 col-md-3">
+                            <label for="filtrePoule" class="form-label small fw-bold text-secondary mb-1">Poule</label>
+                            <select id="filtrePoule" class="form-select">
+                                <option value="TOUTES">Toutes les poules (42)</option>
+                                <option value="1">Poule 1 (21 matchs)</option>
+                                <option value="2">Poule 2 (21 matchs)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-4 col-md-4">
                             <label for="filtreJoueur" class="form-label small fw-bold text-secondary mb-1">Filtrer par joueur</label>
                             <select id="filtreJoueur" class="form-select">
-                                <option value="TOUS">Tous les joueurs (55 matchs)</option>
+                                <option value="TOUS">Tous les joueurs</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-4">
-                            <label for="filtreStatut" class="form-label small fw-bold text-secondary mb-1">Statut du match</label>
+                        <div class="col-12 col-sm-4 col-md-3">
+                            <label for="filtreStatut" class="form-label small fw-bold text-secondary mb-1">Statut</label>
                             <select id="filtreStatut" class="form-select">
                                 <option value="TOUS">Tous les matchs</option>
-                                <option value="JOUES">Matchs joués uniquement</option>
-                                <option value="A_JOUER">Matchs à jouer uniquement</option>
+                                <option value="JOUES">Matchs joués</option>
+                                <option value="A_JOUER">Matchs à jouer</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-3 text-md-end mt-3 mt-md-4">
-                            <span id="compteurFiltre" class="badge bg-secondary fs-6 fw-normal py-2 px-3 w-100 w-md-auto">
-                                55 matchs affichés
+                        <div class="col-12 col-md-2 text-md-end mt-3 mt-md-4">
+                            <span id="compteurFiltre" class="badge bg-secondary fs-6 fw-normal py-2 px-3 w-100">
+                                42 matchs
                             </span>
                         </div>
                     </div>
@@ -186,8 +248,23 @@
             </div>
 
             <!-- Grille des matchs -->
-            <div class="row g-3" id="listeMatchs">
-                <!-- Générée automatiquement par JavaScript -->
+            <div class="row g-3" id="listeMatchs"></div>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 3 : PHASES FINALES (QUARTS, DEMIES, FINALE)
+             =============================================================== -->
+        <div class="tab-pane fade" id="pane-finales" role="tabpanel">
+            <div class="alert alert-info border-0 shadow-sm mb-4 d-flex align-items-center">
+                <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                <div>
+                    <strong>Tableau final croisé (Top 4 de chaque poule) :</strong><br>
+                    <small>Les affiches des quarts de finale se mettent à jour automatiquement selon le classement actuel des Poules 1 et 2.</small>
+                </div>
+            </div>
+
+            <div class="row g-4" id="contenuPhasesFinales">
+                <!-- Généré automatiquement par JavaScript -->
             </div>
         </div>
 
@@ -213,97 +290,121 @@
 <!-- =====================================================================
      ZONE DE SAISIE DES RÉSULTATS DU TOURNOI HARDBAT
      Mode d'emploi :
-     Pour enregistrer un résultat, remplacez `null, null` par les sets.
-     Exemple : { j1: "Rénald", j2: "Roberto", s1: 2, s2: 1 },
+     Pour enregistrer un résultat (2-0 ou 2-1), remplacez `null, null`
+     par les sets remportés par chaque joueur.
+     Exemple : { j1: "Roberto", j2: "Jean Philippe", s1: 2, s2: 1 },
      ===================================================================== -->
 <script>
-    const joueurs = [
-        "Cyril", "Jean Philippe", "Roberto", "Jips", "Rénald",
-        "Pascal", "Romain", "Antoine", "Alpha", "Kerem", "Béné"
+    const joueursPoule1 = [
+        "Roberto", "Jean Philippe", "Jips", "Cyril", "Xavier", "Yared", "Alpha"
     ];
 
-    // Liste complète des 55 rencontres (11 joueurs × 10 / 2)
-    // Remplissez s1 (sets joueur 1) et s2 (sets joueur 2) au fur et à mesure !
-    const matchs = [
-        // Exemple déjà saisi (vous pouvez le modifier ou le remettre à null, null) :
-        { j1: "Rénald",        j2: "Roberto",       s1: null,    s2: null },
+    const joueursPoule2 = [
+        "Rénald", "Antoine", "Pascal", "Béné", "Joseph", "Romain", "Kerem"
+    ];
 
-        { j1: "Cyril",         j2: "Jean Philippe", s1: null, s2: null },
-        { j1: "Cyril",         j2: "Roberto",       s1: 2, s2: 1 },
-        { j1: "Cyril",         j2: "Jips",          s1: null, s2: null },
-        { j1: "Cyril",         j2: "Rénald",        s1: null, s2: null },
-        { j1: "Cyril",         j2: "Pascal",        s1: null, s2: null },
-        { j1: "Cyril",         j2: "Romain",        s1: null, s2: null },
-        { j1: "Cyril",         j2: "Antoine",       s1: null, s2: null },
-        { j1: "Cyril",         j2: "Alpha",         s1: null, s2: null },
-        { j1: "Cyril",         j2: "Kerem",         s1: null, s2: null },
-        { j1: "Cyril",         j2: "Béné",          s1: null, s2: null },
-
-        { j1: "Jean Philippe", j2: "Roberto",       s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Jips",          s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Rénald",        s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Pascal",        s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Romain",        s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Antoine",       s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Alpha",         s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Kerem",         s1: null, s2: null },
-        { j1: "Jean Philippe", j2: "Béné",          s1: null, s2: null },
-
+    // 21 matchs de la Poule 1
+    const matchsPoule1 = [
+        { j1: "Roberto",       j2: "Jean Philippe", s1: null, s2: null },
         { j1: "Roberto",       j2: "Jips",          s1: null, s2: null },
-        { j1: "Roberto",       j2: "Pascal",        s1: null, s2: null },
-        { j1: "Roberto",       j2: "Romain",        s1: null, s2: null },
-        { j1: "Roberto",       j2: "Antoine",       s1: null, s2: null },
+        { j1: "Roberto",       j2: "Cyril",         s1: 1, s2: 2 },
+        { j1: "Roberto",       j2: "Xavier",        s1: null, s2: null },
+        { j1: "Roberto",       j2: "Yared",         s1: null, s2: null },
         { j1: "Roberto",       j2: "Alpha",         s1: null, s2: null },
-        { j1: "Roberto",       j2: "Kerem",         s1: null, s2: null },
-        { j1: "Roberto",       j2: "Béné",          s1: null, s2: null },
 
-        { j1: "Jips",          j2: "Rénald",        s1: null, s2: null },
-        { j1: "Jips",          j2: "Pascal",        s1: null, s2: null },
-        { j1: "Jips",          j2: "Romain",        s1: null, s2: null },
-        { j1: "Jips",          j2: "Antoine",       s1: null, s2: null },
+        { j1: "Jean Philippe", j2: "Jips",          s1: null, s2: null },
+        { j1: "Jean Philippe", j2: "Cyril",         s1: null, s2: null },
+        { j1: "Jean Philippe", j2: "Xavier",        s1: null, s2: null },
+        { j1: "Jean Philippe", j2: "Yared",         s1: null, s2: null },
+        { j1: "Jean Philippe", j2: "Alpha",         s1: null, s2: null },
+
+        { j1: "Jips",          j2: "Cyril",         s1: null, s2: null },
+        { j1: "Jips",          j2: "Xavier",        s1: null, s2: null },
+        { j1: "Jips",          j2: "Yared",         s1: null, s2: null },
         { j1: "Jips",          j2: "Alpha",         s1: null, s2: null },
-        { j1: "Jips",          j2: "Kerem",         s1: null, s2: null },
-        { j1: "Jips",          j2: "Béné",          s1: null, s2: null },
 
-        { j1: "Rénald",        j2: "Pascal",        s1: null, s2: null },
-        { j1: "Rénald",        j2: "Romain",        s1: null, s2: null },
-        { j1: "Rénald",        j2: "Antoine",       s1: null, s2: null },
-        { j1: "Rénald",        j2: "Alpha",         s1: null, s2: null },
-        { j1: "Rénald",        j2: "Kerem",         s1: null, s2: null },
-        { j1: "Rénald",        j2: "Béné",          s1: null, s2: null },
+        { j1: "Cyril",         j2: "Xavier",        s1: null, s2: null },
+        { j1: "Cyril",         j2: "Yared",         s1: null, s2: null },
+        { j1: "Cyril",         j2: "Alpha",         s1: 2, s2: 0 },
 
-        { j1: "Pascal",        j2: "Romain",        s1: null, s2: null },
-        { j1: "Pascal",        j2: "Antoine",       s1: null, s2: null },
-        { j1: "Pascal",        j2: "Alpha",         s1: null, s2: null },
-        { j1: "Pascal",        j2: "Kerem",         s1: null, s2: null },
-        { j1: "Pascal",        j2: "Béné",          s1: null, s2: null },
+        { j1: "Xavier",        j2: "Yared",         s1: null, s2: null },
+        { j1: "Xavier",        j2: "Alpha",         s1: null, s2: null },
 
-        { j1: "Romain",        j2: "Antoine",       s1: null, s2: null },
-        { j1: "Romain",        j2: "Alpha",         s1: null, s2: null },
-        { j1: "Romain",        j2: "Kerem",         s1: null, s2: null },
-        { j1: "Romain",        j2: "Béné",          s1: null, s2: null },
-
-        { j1: "Antoine",       j2: "Alpha",         s1: null, s2: null },
-        { j1: "Antoine",       j2: "Kerem",         s1: null, s2: null },
-        { j1: "Antoine",       j2: "Béné",          s1: null, s2: null },
-
-        { j1: "Alpha",         j2: "Kerem",         s1: null, s2: null },
-        { j1: "Alpha",         j2: "Béné",          s1: null, s2: null },
-
-        { j1: "Kerem",         j2: "Béné",          s1: null, s2: null }
+        { j1: "Yared",         j2: "Alpha",         s1: null, s2: null }
     ];
+
+    // 21 matchs de la Poule 2
+    const matchsPoule2 = [
+        { j1: "Rénald",  j2: "Antoine", s1: null, s2: null },
+        { j1: "Rénald",  j2: "Pascal",  s1: null, s2: null },
+        { j1: "Rénald",  j2: "Béné",    s1: null, s2: null },
+        { j1: "Rénald",  j2: "Joseph",  s1: null, s2: null },
+        { j1: "Rénald",  j2: "Romain",  s1: null, s2: null },
+        { j1: "Rénald",  j2: "Kerem",   s1: null, s2: null },
+
+        { j1: "Antoine", j2: "Pascal",  s1: null, s2: null },
+        { j1: "Antoine", j2: "Béné",    s1: null, s2: null },
+        { j1: "Antoine", j2: "Joseph",  s1: null, s2: null },
+        { j1: "Antoine", j2: "Romain",  s1: null, s2: null },
+        { j1: "Antoine", j2: "Kerem",   s1: null, s2: null },
+
+        { j1: "Pascal",  j2: "Béné",    s1: null, s2: null },
+        { j1: "Pascal",  j2: "Joseph",  s1: null, s2: null },
+        { j1: "Pascal",  j2: "Romain",  s1: null, s2: null },
+        { j1: "Pascal",  j2: "Kerem",   s1: null, s2: null },
+
+        { j1: "Béné",    j2: "Joseph",  s1: null, s2: null },
+        { j1: "Béné",    j2: "Romain",  s1: null, s2: null },
+        { j1: "Béné",    j2: "Kerem",   s1: null, s2: null },
+
+        { j1: "Joseph",  j2: "Romain",  s1: null, s2: null },
+        { j1: "Joseph",  j2: "Kerem",   s1: null, s2: null },
+
+        { j1: "Romain",  j2: "Kerem",   s1: null, s2: null }
+    ];
+
+    // Résultats des phases finales (à remplir une fois les poules terminées)
+    const phasesFinales = {
+        quarts: [
+            { id: "QF1", label: "Quart de finale 1", seed1: "1er Poule 1", seed2: "4e Poule 2", s1: null, s2: null },
+            { id: "QF2", label: "Quart de finale 2", seed1: "2e Poule 2",  seed2: "3e Poule 1", s1: null, s2: null },
+            { id: "QF3", label: "Quart de finale 3", seed1: "1er Poule 2", seed2: "4e Poule 1", s1: null, s2: null },
+            { id: "QF4", label: "Quart de finale 4", seed1: "2e Poule 1",  seed2: "3e Poule 2", s1: null, s2: null }
+        ],
+        demies: [
+            { id: "DF1", label: "Demi-finale 1", from1: "Vainqueur QF1", from2: "Vainqueur QF2", s1: null, s2: null },
+            { id: "DF2", label: "Demi-finale 2", from1: "Vainqueur QF3", from2: "Vainqueur QF4", s1: null, s2: null }
+        ],
+        finale: {
+            id: "FIN", label: "Finale", from1: "Vainqueur DF1", from2: "Vainqueur DF2", s1: null, s2: null
+        }
+    };
 
     document.addEventListener("DOMContentLoaded", () => {
+        const filtrePoule = document.getElementById("filtrePoule");
         const filtreJoueur = document.getElementById("filtreJoueur");
         const filtreStatut = document.getElementById("filtreStatut");
 
-        // Remplir le menu déroulant des joueurs
-        joueurs.forEach(nom => {
+        // Remplir le menu déroulant des joueurs groupés par poule
+        const grp1 = document.createElement("optgroup");
+        grp1.label = "Poule 1";
+        joueursPoule1.forEach(nom => {
             const opt = document.createElement("option");
             opt.value = nom;
             opt.textContent = nom;
-            filtreJoueur.appendChild(opt);
+            grp1.appendChild(opt);
         });
+        filtreJoueur.appendChild(grp1);
+
+        const grp2 = document.createElement("optgroup");
+        grp2.label = "Poule 2";
+        joueursPoule2.forEach(nom => {
+            const opt = document.createElement("option");
+            opt.value = nom;
+            opt.textContent = nom;
+            grp2.appendChild(opt);
+        });
+        filtreJoueur.appendChild(grp2);
 
         // Gestion visuelle des onglets actifs
         document.querySelectorAll('#hardbatTabs button').forEach(btn => {
@@ -318,15 +419,15 @@
             });
         });
 
-        function calculerEtAfficherClassement() {
+        function calculerPoule(listeJoueurs, listeMatchs) {
             const stats = {};
-            joueurs.forEach(nom => {
+            listeJoueurs.forEach(nom => {
                 stats[nom] = { nom, pts: 0, joues: 0, v: 0, d: 0, setsG: 0, setsP: 0 };
             });
 
             let matchsJoues = 0;
 
-            matchs.forEach(m => {
+            listeMatchs.forEach(m => {
                 if (m.s1 !== null && m.s2 !== null) {
                     matchsJoues++;
                     stats[m.j1].joues++;
@@ -350,12 +451,6 @@
                 }
             });
 
-            // Mise à jour barre de progression
-            const pct = Math.round((matchsJoues / matchs.length) * 100);
-            document.getElementById("progressionTexte").textContent = `${matchsJoues} / ${matchs.length} matchs joués`;
-            document.getElementById("progressionBarre").style.width = `${pct}%`;
-
-            // Tri : Points > Victoires > Différence de sets > Sets gagnés > Ordre alphabétique
             const classement = Object.values(stats).sort((a, b) => {
                 if (b.pts !== a.pts) return b.pts - a.pts;
                 if (b.v !== a.v) return b.v - a.v;
@@ -366,28 +461,25 @@
                 return a.nom.localeCompare(b.nom);
             });
 
-            const tbody = document.getElementById("corpsClassement");
+            return { classement, matchsJoues, totalMatchs: listeMatchs.length };
+        }
+
+        function afficherTableauClassement(tbodyId, classement) {
+            const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = "";
 
             classement.forEach((j, index) => {
                 const pos = index + 1;
                 const diff = j.setsG - j.setsP;
                 const diffTexte = diff > 0 ? `+${diff}` : `${diff}`;
-                let rowClass = "";
-                let badgePos = `<span class="fw-bold text-secondary">${pos}</span>`;
+                const estQualifie = pos <= 4;
 
-                if (j.joues > 0) {
-                    if (pos === 1) {
-                        rowClass = "podium-1";
-                        badgePos = `<span class="badge bg-warning text-dark rounded-pill">1</span>`;
-                    } else if (pos === 2) {
-                        rowClass = "podium-2";
-                        badgePos = `<span class="badge bg-secondary rounded-pill">2</span>`;
-                    } else if (pos === 3) {
-                        rowClass = "podium-3";
-                        badgePos = `<span class="badge text-white rounded-pill" style="background-color:#cd7f32;">3</span>`;
-                    }
-                }
+                let rowClass = estQualifie ? "qualifie-row" : "";
+                if (pos === 4) rowClass += " qualifie-limite";
+
+                const badgePos = estQualifie
+                    ? `<span class="badge bg-success rounded-pill">${pos}</span>`
+                    : `<span class="fw-bold text-secondary">${pos}</span>`;
 
                 const tr = document.createElement("tr");
                 tr.className = rowClass;
@@ -400,20 +492,27 @@
                     <td class="text-center text-danger">${j.d}</td>
                     <td class="text-center">${j.setsG}</td>
                     <td class="text-center">${j.setsP}</td>
-                    <td class="text-center d-none d-sm-table-cell text-muted">${diffTexte}</td>
+                    <td class="text-center text-muted">${diffTexte}</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
         function afficherMatchs() {
+            const pouleChoisie = filtrePoule.value;
             const joueurChoisi = filtreJoueur.value;
             const statutChoisi = filtreStatut.value;
             const conteneur = document.getElementById("listeMatchs");
             conteneur.innerHTML = "";
 
-            const filtres = matchs.filter(m => {
+            const tousLesMatchs = [
+                ...matchsPoule1.map(m => ({ ...m, poule: "1" })),
+                ...matchsPoule2.map(m => ({ ...m, poule: "2" }))
+            ];
+
+            const filtres = tousLesMatchs.filter(m => {
                 const estJoue = m.s1 !== null && m.s2 !== null;
+                if (pouleChoisie !== "TOUTES" && m.poule !== pouleChoisie) return false;
                 if (joueurChoisi !== "TOUS" && m.j1 !== joueurChoisi && m.j2 !== joueurChoisi) return false;
                 if (statutChoisi === "JOUES" && !estJoue) return false;
                 if (statutChoisi === "A_JOUER" && estJoue) return false;
@@ -421,7 +520,7 @@
             });
 
             document.getElementById("compteurFiltre").textContent =
-                `${filtres.length} match${filtres.length > 1 ? "s" : ""} affiché${filtres.length > 1 ? "s" : ""}`;
+                `${filtres.length} match${filtres.length > 1 ? "s" : ""}`;
 
             if (filtres.length === 0) {
                 conteneur.innerHTML = `
@@ -437,23 +536,32 @@
                 const estJoue = m.s1 !== null && m.s2 !== null;
                 const j1Gagne = estJoue && m.s1 > m.s2;
                 const j2Gagne = estJoue && m.s2 > m.s1;
+                const badgePoule = m.poule === "1"
+                    ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Poule 1</span>`
+                    : `<span class="badge bg-dark-subtle text-dark border border-dark-subtle">Poule 2</span>`;
 
                 const col = document.createElement("div");
                 col.className = "col-12 col-md-6 col-lg-4";
                 col.innerHTML = `
                     <div class="card border-0 shadow-sm h-100 match-card ${estJoue ? "played" : ""}">
-                        <div class="card-body py-3 px-3 d-flex align-items-center justify-content-between">
-                            <div class="text-end flex-grow-1 pe-2 text-truncate ${j1Gagne ? "player-winner" : (j2Gagne ? "player-loser" : "fw-semibold text-dark")}">
-                                ${m.j1}
+                        <div class="card-body py-2 px-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                ${badgePoule}
+                                <small class="text-muted">${estJoue ? "Terminé" : "En attente"}</small>
                             </div>
-                            <div class="flex-shrink-0 text-center">
-                                ${estJoue
-                    ? `<span class="badge bg-primary fs-6 score-pill py-2">${m.s1} - ${m.s2}</span>`
-                    : `<span class="badge bg-light text-secondary border score-pill py-2">À jouer</span>`
+                            <div class="d-flex align-items-center justify-content-between pb-1">
+                                <div class="text-end flex-grow-1 pe-2 text-truncate ${j1Gagne ? "player-winner" : (j2Gagne ? "player-loser" : "fw-semibold text-dark")}">
+                                    ${m.j1}
+                                </div>
+                                <div class="flex-shrink-0 text-center">
+                                    ${estJoue
+                    ? `<span class="badge bg-primary fs-6 score-pill py-1">${m.s1} - ${m.s2}</span>`
+                    : `<span class="badge bg-light text-secondary border score-pill py-1">À jouer</span>`
                 }
-                            </div>
-                            <div class="text-start flex-grow-1 ps-2 text-truncate ${j2Gagne ? "player-winner" : (j1Gagne ? "player-loser" : "fw-semibold text-dark")}">
-                                ${m.j2}
+                                </div>
+                                <div class="text-start flex-grow-1 ps-2 text-truncate ${j2Gagne ? "player-winner" : (j1Gagne ? "player-loser" : "fw-semibold text-dark")}">
+                                    ${m.j2}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -462,11 +570,112 @@
             });
         }
 
+        function afficherPhasesFinales(resP1, resP2) {
+            const p1Actif = resP1.matchsJoues > 0;
+            const p2Actif = resP2.matchsJoues > 0;
+
+            const nomP1 = (rang) => p1Actif ? `${resP1.classement[rang - 1].nom} (${rang}${rang === 1 ? "er" : "e"} P1)` : `${rang}${rang === 1 ? "er" : "e"} Poule 1`;
+            const nomP2 = (rang) => p2Actif ? `${resP2.classement[rang - 1].nom} (${rang}${rang === 1 ? "er" : "e"} P2)` : `${rang}${rang === 1 ? "er" : "e"} Poule 2`;
+
+            const nomsQuarts = [
+                { j1: nomP1(1), j2: nomP2(4) },
+                { j1: nomP2(2), j2: nomP1(3) },
+                { j1: nomP2(1), j2: nomP1(4) },
+                { j1: nomP1(2), j2: nomP2(3) }
+            ];
+
+            const vainqueurQuart = (idx) => {
+                const q = phasesFinales.quarts[idx];
+                if (q.s1 !== null && q.s2 !== null) {
+                    return q.s1 > q.s2 ? nomsQuarts[idx].j1 : nomsQuarts[idx].j2;
+                }
+                return q.id === "QF1" ? "Vainqueur QF1" : (q.id === "QF2" ? "Vainqueur QF2" : (q.id === "QF3" ? "Vainqueur QF3" : "Vainqueur QF4"));
+            };
+
+            const nomsDemies = [
+                { j1: vainqueurQuart(0), j2: vainqueurQuart(1) },
+                { j1: vainqueurQuart(2), j2: vainqueurQuart(3) }
+            ];
+
+            const vainqueurDemie = (idx) => {
+                const d = phasesFinales.demies[idx];
+                if (d.s1 !== null && d.s2 !== null) {
+                    return d.s1 > d.s2 ? nomsDemies[idx].j1 : nomsDemies[idx].j2;
+                }
+                return idx === 0 ? "Vainqueur DF1" : "Vainqueur DF2";
+            };
+
+            const nomFinale = { j1: vainqueurDemie(0), j2: vainqueurDemie(1) };
+
+            const renderCarteFinale = (titre, j1, j2, s1, s2, highlightFinale = false) => {
+                const estJoue = s1 !== null && s2 !== null;
+                const j1G = estJoue && s1 > s2;
+                const j2G = estJoue && s2 > s1;
+
+                return `
+                    <div class="card border-0 shadow-sm mb-3 bracket-card ${estJoue ? "played" : ""} ${highlightFinale ? "border border-warning" : ""}">
+                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                            <span class="small fw-bold text-uppercase text-secondary">${titre}</span>
+                            ${estJoue
+                    ? `<span class="badge bg-success">${s1} - ${s2}</span>`
+                    : `<span class="badge bg-light text-secondary border">À jouer</span>`
+                }
+                        </div>
+                        <div class="card-body py-2 px-3">
+                            <div class="d-flex justify-content-between py-1 border-bottom ${j1G ? "player-winner" : ""}">
+                                <span>${j1}</span>
+                                <span class="fw-bold">${estJoue ? s1 : "-"}</span>
+                            </div>
+                            <div class="d-flex justify-content-between pt-1 ${j2G ? "player-winner" : ""}">
+                                <span>${j2}</span>
+                                <span class="fw-bold">${estJoue ? s2 : "-"}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const conteneur = document.getElementById("contenuPhasesFinales");
+            conteneur.innerHTML = `
+                <div class="col-12 col-lg-4">
+                    <h3 class="h6 fw-bold text-uppercase text-primary mb-3"><i class="bi bi-1-circle me-1"></i> Quarts de finale</h3>
+                    ${phasesFinales.quarts.map((q, i) => renderCarteFinale(q.label, nomsQuarts[i].j1, nomsQuarts[i].j2, q.s1, q.s2)).join("")}
+                </div>
+                <div class="col-12 col-lg-4">
+                    <h3 class="h6 fw-bold text-uppercase text-primary mb-3"><i class="bi bi-2-circle me-1"></i> Demi-finales</h3>
+                    ${phasesFinales.demies.map((d, i) => renderCarteFinale(d.label, nomsDemies[i].j1, nomsDemies[i].j2, d.s1, d.s2)).join("")}
+                </div>
+                <div class="col-12 col-lg-4">
+                    <h3 class="h6 fw-bold text-uppercase text-warning-emphasis mb-3"><i class="bi bi-trophy-fill text-warning me-1"></i> Finale</h3>
+                    ${renderCarteFinale(phasesFinales.finale.label, nomFinale.j1, nomFinale.j2, phasesFinales.finale.s1, phasesFinales.finale.s2, true)}
+                </div>
+            `;
+        }
+
+        function rafraichirTout() {
+            const resP1 = calculerPoule(joueursPoule1, matchsPoule1);
+            const resP2 = calculerPoule(joueursPoule2, matchsPoule2);
+
+            const totalJoues = resP1.matchsJoues + resP2.matchsJoues;
+            const totalMatchs = resP1.totalMatchs + resP2.totalMatchs;
+            const pct = Math.round((totalJoues / totalMatchs) * 100);
+
+            document.getElementById("progressionTexte").textContent = `${totalJoues} / ${totalMatchs} matchs joués`;
+            document.getElementById("progressionBarre").style.width = `${pct}%`;
+            document.getElementById("progPoule1").textContent = `${resP1.matchsJoues} / ${resP1.totalMatchs} matchs`;
+            document.getElementById("progPoule2").textContent = `${resP2.matchsJoues} / ${resP2.totalMatchs} matchs`;
+
+            afficherTableauClassement("corpsClassementP1", resP1.classement);
+            afficherTableauClassement("corpsClassementP2", resP2.classement);
+            afficherMatchs();
+            afficherPhasesFinales(resP1, resP2);
+        }
+
+        filtrePoule.addEventListener("change", afficherMatchs);
         filtreJoueur.addEventListener("change", afficherMatchs);
         filtreStatut.addEventListener("change", afficherMatchs);
 
-        calculerEtAfficherClassement();
-        afficherMatchs();
+        rafraichirTout();
     });
 </script>
 </body>
